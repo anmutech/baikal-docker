@@ -3,11 +3,6 @@
 # Start PHP-FPM directly, not via the package's init script.
 # The socket and pid are in /tmp, the error log is symlinked to
 # /dev/stderr.
-#
-# `--allow-to-run-as-root` (when running as uid 0, e.g. rootless Docker)
-# The pool's `user`/`group` directives are deleted to support any UID.
-# FPM master running as root refuses to boot without this flag.
-# Workers keep uid 0, matching the volume owner (the host user behind rootless '0').
 set -e
 ME=$(basename "$0")
 
@@ -22,13 +17,24 @@ if [ -z "$FPM_CONF" ]; then
   exit 1
 fi
 
-FPM_ARGS=""
-if [ "$(id -u)" = "0" ]
-then
-  echo "$ME: WARNING: nginx workers can write to root owned fpm socket!"
-  echo "$ME: WARNING: be sure that your runtime is rootless, don't expose to the internet!"
-  FPM_ARGS="--allow-to-run-as-root"
+if [ "$(id -u)" = "0" ]; then
+  # root requires listen.owner/group to properly drop privileges for workers.
+  # The pool file sits next to the main php-fpm.conf (same version dir).
+  POOL_CONF="${FPM_CONF%/*}/pool.d/www.conf"
+  if [ ! -f "$POOL_CONF" ]; then
+    echo "$ME: ERROR: pool config not found at $POOL_CONF" >&2
+    exit 1
+  fi
+  # drop any existing ones, then append exactly one of each
+  # prevent multiple entries on container restart
+  sed -i -E '/^(user|group|listen\.owner|listen\.group)[[:space:]]*=/d' "$POOL_CONF"
+  {
+    echo "user = nginx"
+    echo "group = nginx"
+    echo "listen.owner = nginx"
+    echo "listen.group = nginx"
+  } >> "$POOL_CONF"
 fi
 
 # $FPM_ARGS is intentionally unquoted (empty or exactly one token).
-"$FPM_BIN" --daemonize $FPM_ARGS --fpm-config "$FPM_CONF"
+"$FPM_BIN" --daemonize --fpm-config "$FPM_CONF"

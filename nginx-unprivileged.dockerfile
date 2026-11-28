@@ -43,9 +43,6 @@ RUN curl -o /etc/apt/trusted.gpg.d/php.gpg https://packages.sury.org/php/apt.gpg
   # Any-UID support: delete pool directives (user/group and listen.owner/group)
   # FPM inherits the user and group of the runner.
   sed -i -E '/^(user|group|listen\.owner|listen\.group)[[:space:]]*=/d' /etc/php/${PHP_VERSION}/fpm/pool.d/www.conf &&\
-  # Unprivileged nginx cannot connect to fpm, unless socket is world-writable.
-  # 0666 works in every case: root FPM, any-UID FPM.
-  echo 'listen.mode = 0666' >> /etc/php/${PHP_VERSION}/fpm/pool.d/www.conf &&\
   # Fixed-path mail: Use the absolute msmtp path and a fixed 0600 config written at
   # boot by 50-start-msmtp.sh (which holds the contents of $MSMTPRC).
   echo 'php_admin_value[sendmail_path] = "/usr/bin/msmtp --file=/tmp/msmtprc -t -i"' >> /etc/php/${PHP_VERSION}/fpm/pool.d/www.conf &&\
