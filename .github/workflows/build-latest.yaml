@@ -66,7 +66,7 @@ jobs:
       php-version: ${{ matrix.php-version }}
       baikal-version: ${{ needs.parse_release_tag.outputs.baikal-version }}
       ref: ${{ needs.parse_release_tag.outputs.ref }}
-      port: ${{ matrix.server == 'nginx-unprivileged' && 8080 || 80 }}
+      port: ${{ endsWith(matrix.server, 'unprivileged') && 8080 || 80 }}
     strategy:
       fail-fast: true
       matrix:
@@ -74,6 +74,7 @@ jobs:
           - apache
           - nginx
           - nginx-unprivileged
+          - apache-unprivileged
         php-version:
           - ${{ needs.parse_release_tag.outputs.latest-php }}
           - ${{ needs.parse_release_tag.outputs.oldest-php }}
@@ -109,6 +110,38 @@ jobs:
       php-version: ${{ needs.parse_release_tag.outputs.oldest-php }}
       baikal-version: ${{ needs.parse_release_tag.outputs.baikal-version }}
       tags: anmutech/baikal:apache-php${{ needs.parse_release_tag.outputs.oldest-php }}
+    secrets: inherit
+
+  apache_unprivileged:
+    name: Apache unprivileged
+    needs:
+      - parse_release_tag
+      - test
+    uses: ./.github/workflows/build-job.yaml
+    with:
+      ref: ${{ needs.parse_release_tag.outputs.ref }}
+      dockerfile: apache-unprivileged.dockerfile
+      image-version: ${{ needs.parse_release_tag.outputs.baikal-version }}
+      image-revision: ${{ needs.parse_release_tag.outputs.ref }}
+      php-version: ${{ needs.parse_release_tag.outputs.latest-php }}
+      baikal-version: ${{ needs.parse_release_tag.outputs.baikal-version }}
+      tags: anmutech/baikal:apache-unprivileged
+    secrets: inherit
+
+  apache_unprivileged_oldest_php:
+    name: Apache unprivileged (PHP ${{ needs.parse_release_tag.outputs.oldest-php }})
+    needs:
+      - parse_release_tag
+      - test
+    uses: ./.github/workflows/build-job.yaml
+    with:
+      ref: ${{ needs.parse_release_tag.outputs.ref }}
+      dockerfile: apache-unprivileged.dockerfile
+      image-version: ${{ needs.parse_release_tag.outputs.baikal-version }}
+      image-revision: ${{ needs.parse_release_tag.outputs.ref }}
+      php-version: ${{ needs.parse_release_tag.outputs.oldest-php }}
+      baikal-version: ${{ needs.parse_release_tag.outputs.baikal-version }}
+      tags: anmutech/baikal:apache-unprivileged-php${{ needs.parse_release_tag.outputs.oldest-php }}
     secrets: inherit
 
   nginx:

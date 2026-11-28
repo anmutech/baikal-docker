@@ -50,7 +50,7 @@ jobs:
       dockerfile: ${{ matrix.server }}
       php-version: ${{ matrix.php-version }}
       baikal-version: ${{ needs.read_versions.outputs.baikal }}
-      port: ${{ matrix.server == 'nginx-unprivileged' && 8080 || 80 }}
+      port: ${{ endsWith(matrix.server, 'unprivileged') && 8080 || 80 }}
     strategy:
       fail-fast: true
       matrix:
@@ -58,6 +58,7 @@ jobs:
           - apache
           - nginx
           - nginx-unprivileged
+          - apache-unprivileged
         php-version:
           - ${{ needs.read_versions.outputs.latest-php }}
           - ${{ needs.read_versions.outputs.oldest-php }}
@@ -92,6 +93,34 @@ jobs:
       tags: |
         anmutech/baikal:experimental-apache-php${{ needs.read_versions.outputs.oldest-php }}
         anmutech/baikal:experimental-php${{ needs.read_versions.outputs.oldest-php }}
+    secrets: inherit
+
+  apache_unprivileged:
+    name: Apache unprivileged
+    needs:
+      - read_versions
+      - test
+    uses: ./.github/workflows/build-job.yaml
+    with:
+      dockerfile: apache-unprivileged.dockerfile
+      image-version: experimental
+      php-version: ${{ needs.read_versions.outputs.latest-php }}
+      baikal-version: ${{ needs.read_versions.outputs.baikal }}
+      tags: anmutech/baikal:experimental-apache-unprivileged
+    secrets: inherit
+
+  apache_unprivileged_oldest_php:
+    name: Apache unprivileged (oldest PHP ${{ needs.read_versions.outputs.oldest-php }})
+    needs:
+      - read_versions
+      - test
+    uses: ./.github/workflows/build-job.yaml
+    with:
+      dockerfile: apache-unprivileged.dockerfile
+      image-version: experimental
+      php-version: ${{ needs.read_versions.outputs.oldest-php }}
+      baikal-version: ${{ needs.read_versions.outputs.baikal }}
+      tags: anmutech/baikal:experimental-apache-unprivileged-php${{ needs.read_versions.outputs.oldest-php }}
     secrets: inherit
 
   nginx:

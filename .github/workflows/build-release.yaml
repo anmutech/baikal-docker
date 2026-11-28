@@ -66,6 +66,30 @@ jobs:
         anmutech/baikal:${{ needs.parse_release_tag.outputs.baikal-version }}-php${{ needs.parse_release_tag.outputs.oldest-php }}
     secrets: inherit
 
+  apache_unprivileged:
+    name: Apache unprivileged
+    needs: parse_release_tag
+    uses: ./.github/workflows/build-job.yaml
+    with:
+      dockerfile: apache-unprivileged.dockerfile
+      image-version: ${{ needs.parse_release_tag.outputs.baikal-version }}
+      php-version: ${{ needs.parse_release_tag.outputs.latest-php }}
+      baikal-version: ${{ needs.parse_release_tag.outputs.baikal-version }}
+      tags: anmutech/baikal:${{ needs.parse_release_tag.outputs.baikal-version }}-apache-unprivileged
+    secrets: inherit
+
+  apache_unprivileged_oldest_php:
+    name: Apache unprivileged (PHP ${{ needs.parse_release_tag.outputs.oldest-php }})
+    needs: parse_release_tag
+    uses: ./.github/workflows/build-job.yaml
+    with:
+      dockerfile: apache-unprivileged.dockerfile
+      image-version: ${{ needs.parse_release_tag.outputs.baikal-version }}
+      php-version: ${{ needs.parse_release_tag.outputs.oldest-php }}
+      baikal-version: ${{ needs.parse_release_tag.outputs.baikal-version }}
+      tags: anmutech/baikal:${{ needs.parse_release_tag.outputs.baikal-version }}-apache-unprivileged-php${{ needs.parse_release_tag.outputs.oldest-php }}
+    secrets: inherit
+
   nginx:
     name: Nginx
     needs: parse_release_tag

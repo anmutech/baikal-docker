@@ -4,7 +4,7 @@ on:
   workflow_call:
     inputs:
       dockerfile:
-        description: Server to test (apache, nginx, or nginx-unprivileged); the .dockerfile suffix is appended automatically
+        description: Server to test (apache, nginx, or their -unprivileged variants); the .dockerfile suffix is appended automatically
         required: true
         type: string
       php-version:
@@ -18,7 +18,7 @@ on:
       port:
         description: >-
           Container port the image listens on (80 for apache/nginx, 8080 for
-          nginx-unprivileged); it is always exposed as host port 80
+          the unprivileged images); it is always exposed as host port 80
         default: "80"
         type: string
       ref:
