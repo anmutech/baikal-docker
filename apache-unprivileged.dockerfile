@@ -44,6 +44,9 @@ RUN a2enmod rewrite ssl &&\
   # Ensure any uid can read ssl certs
   chmod -R 777 /etc/ssl/private
 RUN sed 's/expose_php = On/expose_php = Off/g' /usr/local/etc/php/php.ini-production > /usr/local/etc/php/php.ini
+# Fixed-path mail: Use the absolute msmtp path and a fixed 0600 config written at
+# boot by 50-start-msmtp.sh (which holds the contents of $MSMTPRC).
+RUN echo "sendmail_path = '/usr/bin/msmtp --file=/tmp/msmtprc -t -i'" >> /usr/local/etc/php/php.ini
 
 # Expose HTTPS & data directory
 EXPOSE 8443
