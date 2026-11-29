@@ -1,0 +1,32 @@
+# Docker Compose file for the unprivileged Apache Baikal server
+# See https://github.com/anmutech/baikal-docker/blob/main/docs/unprivileged-guide.md
+
+services:
+  baikal:
+    image: anmutech/baikal:apache-unprivileged
+    restart: always
+    environment:
+      # Optional: sets Apache's ServerName / ServerAlias to silence Apache's
+      # log warnings. See the `apache` image docs for details.
+      #BAIKAL_SERVERNAME: dav.example.io
+      #BAIKAL_SERVERALIAS: dav.example.org dav.example.com
+    # Default user is www-data (uid 33, gid 33).
+    # Optionally set a different UID/GID to use in the container:
+    #user: 1000:1000
+    ports:
+      - "80:8080"
+      - "443:8443"
+    volumes:
+      - config:/var/www/baikal/config
+      - data:/var/www/baikal/Specific
+      # - /etc/ssl/private/baikal:/etc/ssl/private
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          'php -r "exit(str_contains(file_get_contents(''http://127.0.0.1:8080/'') ?? '''', ''Baïkal is running alright.'') ? 0 : 1);"',
+        ]
+
+volumes:
+  config:
+  data:

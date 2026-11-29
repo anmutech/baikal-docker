@@ -24,25 +24,24 @@ Tags without a version are [weekly re-builds](https://github.com/anmutech/baikal
 - `apache-phpX`, the latest Baïkal with `X = OLDEST_PHP_VERSION` from [versions.env](versions.env)
 - `nginx`, and `nginx-phpX` likewise
 - `nginx-unprivileged`, and `nginx-unprivileged-phpX` likewise
+- `apache-unprivileged`, and `apache-unprivileged-phpX` likewise
 
-Two images are built from each Dockerfile — `apache.dockerfile`, `nginx.dockerfile`, and `nginx-unprivileged.dockerfile` — one with `LATEST_PHP_VERSION` (the un-suffixed tag) and one with `OLDEST_PHP_VERSION` (the `-phpX` tag). Both the Baïkal version and the two PHP versions are defined in a single place, [versions.env](versions.env).
+Two images are built from each Dockerfile — `apache.dockerfile`, `nginx.dockerfile`, `nginx-unprivileged.dockerfile`, and `apache-unprivileged.dockerfile` — one with `LATEST_PHP_VERSION` (the un-suffixed tag) and one with `OLDEST_PHP_VERSION` (the `-phpX` tag). Both the Baïkal version and the two PHP versions are defined in a single place, [versions.env](versions.env).
 
 I follow the same version naming scheme as [Baïkal](http://sabre.io/baikal/) themselves.
 
 All tags support multiple architectures, e.g. `amd64`, `arm32v7`, and `arm64v8`.
 Since 0.13.0 only `apache` based images support `i386`.
 
-The latest addition are **`nginx-unprivileged`** images. Their default user is `nginx`, **no `root` owned processes** running in the container, customizable UID with `--user <uid>:<gid>` for docker cli, or `user: <uid>:<gid>` in a compose file.
+The latest additions are the **unprivileged** images: `nginx-unprivileged` and `apache-unprivileged`. Their default user is `nginx` or `www-data` respectively, **no `root` owned processes** run in the container, and the UID can be customized with `--user <uid>:<gid>` for the docker CLI, or `user: <uid>:<gid>` in a compose file.
 More info here: [Unprivileged Image Guide](https://github.com/anmutech/baikal-docker/blob/main/docs/unprivileged-guide.md)
 
 For version `0.13.0` (current), where `LATEST_PHP_VERSION = 8.5` & `OLDEST_PHP_VERSION = 8.3`:
 
-- [`0.13.0`, `0.13.0-apache`](https://github.com/anmutech/baikal-docker/blob/main/apache.dockerfile)
-- [`0.13.0-apache-php8.3`, `0.13.0-php8.3`](https://github.com/anmutech/baikal-docker/blob/main/apache.dockerfile)
-- [`0.13.0-nginx`](https://github.com/anmutech/baikal-docker/blob/main/nginx.dockerfile)
-- [`0.13.0-nginx-php8.3`](https://github.com/anmutech/baikal-docker/blob/main/nginx.dockerfile)
-- [`0.13.0-nginx-unprivileged`](https://github.com/anmutech/baikal-docker/blob/main/nginx-unprivileged.dockerfile)
-- [`0.13.0-nginx-unprivileged-php8.3`](https://github.com/anmutech/baikal-docker/blob/main/nginx-unprivileged.dockerfile)
+- [`0.13.0`, `0.13.0-apache`, `0.13.0-apache-php8.3`, `0.13.0-php8.3`](https://github.com/anmutech/baikal-docker/blob/main/apache.dockerfile)
+- [`0.13.0-nginx`, `0.13.0-nginx-php8.3`](https://github.com/anmutech/baikal-docker/blob/main/nginx.dockerfile)
+- [`0.13.0-nginx-unprivileged`, `0.13.0-nginx-unprivileged-php8.3`](https://github.com/anmutech/baikal-docker/blob/main/nginx-unprivileged.dockerfile)
+- [`0.13.0-apache-unprivileged`, `0.13.0-apache-unprivileged-php8.3`](https://github.com/anmutech/baikal-docker/blob/main/apache-unprivileged.dockerfile)
 
 Previous versions by ckulka:
 
@@ -121,7 +120,7 @@ If you want to use local folders instead of Docker volumes, see [examples/docker
 
 Only the privileged `nginx` and `apache` images include the startup script `/docker-entrypoint.d/40-fix-baikal-file-permissions.sh` ([Apache httpd](https://github.com/anmutech/baikal-docker/blob/main/files/docker-entrypoint.d/httpd/40-fix-baikal-file-permissions.sh), [nginx](https://github.com/anmutech/baikal-docker/blob/main/files/docker-entrypoint.d/nginx/40-fix-baikal-file-permissions.sh)).
 To enable this script set the environment variable `BAIKAL_ENABLE_CHOWN` to `true`. It then ensures that the file permissions are correct for all volumes mounted inside the baikal install directory `/var/www/baikal/`.
-The `nginx-unprivileged` images cannot fix permissions, they print how to fix the issue on the host and abort startup.
+The unprivileged images (`nginx-unprivileged`, `apache-unprivileged`) cannot fix permissions, they print how to fix the issue on the host and abort startup.
 
 ### Healthchecks
 
@@ -179,6 +178,14 @@ This image relies on [nginx](https://www.nginx.com/) and uses the [official ngin
 Compared to the privileged NGINX variant, it has no `root` owned processes running inside the container, and it supports a custom user and group id.
 For more info: [Unprivileged Image Guide](https://github.com/anmutech/baikal-docker/blob/main/docs/unprivileged-guide.md)
 
+### `anmutech/baikal:apache-unprivileged`
+
+This is the unprivileged variant of the `apache` image. It relies on the [official PHP Apache image](https://hub.docker.com/_/php/) and, like the privileged `apache` image, ships with HTTPS support and self-signed certificates (on container port `8443`), which can be replaced by user-provided certificates - see the [SSL Certificate Guide](https://github.com/anmutech/baikal-docker/blob/main/docs/ssl-certificates-guide.md).
+
+Compared to the privileged `apache` image, it has no `root` owned processes running inside the container, and it supports a custom user and group id.
+It also supports the `BAIKAL_SERVERNAME` and `BAIKAL_SERVERALIAS` environment variables, just like the privileged `apache` image (see the [`apache` variant](#anmutechbaikalapache) above).
+For more info: [Unprivileged Image Guide](https://github.com/anmutech/baikal-docker/blob/main/docs/unprivileged-guide.md)
+
 ### `anmutech/baikal:experimental`
 
 This image has the latest code from the source repository [anmutech/baikal-docker](https://github.com/anmutech/baikal-docker), mainly used for testing before a version is released. Use this at your own risk.
@@ -213,6 +220,15 @@ docker build \
   --build-arg BAIKAL_VERSION="$BAIKAL_VERSION" \
   --build-arg PHP_VERSION="$OLDEST_PHP_VERSION" \
   -f nginx-unprivileged.dockerfile -t baikal:nginx-unprivileged-oldest .
+```
+
+Or the apache-unprivileged image:
+
+```sh
+docker build \
+  --build-arg BAIKAL_VERSION="$BAIKAL_VERSION" \
+  --build-arg PHP_VERSION="$LATEST_PHP_VERSION" \
+  -f apache-unprivileged.dockerfile -t baikal:apache-unprivileged .
 ```
 
 Omitting either `--build-arg`, or supplying a `PHP_VERSION` that has no matching PHP packages available, will fail the build — that is intentional.
