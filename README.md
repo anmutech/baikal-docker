@@ -1,4 +1,4 @@
-# Baikal
+# Baïkal
 
 [![Latest images](https://github.com/anmutech/baikal-docker/actions/workflows/build-latest.yaml/badge.svg)](https://github.com/anmutech/baikal-docker/actions/workflows/build-latest.yaml) [![Experimental images](https://github.com/anmutech/baikal-docker/actions/workflows/build-experimental.yaml/badge.svg)](https://github.com/anmutech/baikal-docker/actions/workflows/build-experimental.yaml) ![Docker Pulls](https://img.shields.io/docker/pulls/anmutech/baikal) ![Docker Architectures](https://img.shields.io/badge/arch-amd64%20%7C%20arm32v7%20%7C%20arm64v8%20%7C%20i386-informational)
 
@@ -6,7 +6,7 @@ This dockerfile provides a ready-to-go [Baïkal server](http://sabre.io/baikal/)
 
 For more details, see [anmutech/baikal-docker (GitHub)](https://github.com/anmutech/baikal-docker).
 
-**AI Disclosure**
+**AI Disclosure:**
 While I could maintain this repo by hand, I choose to use AI in the form of self-hosted open weight models.
 If you don't like AI, consider using [aalmenar/baikal-docker](https://github.com/aalmenar/baikal-docker).
 
@@ -20,13 +20,16 @@ At the time of writing, I am using qwen3.8.
 
 Tags without a version are [weekly re-builds](https://github.com/anmutech/baikal-docker/actions/workflows/build-latest.yaml) to include the latest base image with the most recent updates:
 
-- `latest` and `apache`, the latest Baïkal with the newest supported PHP
-- `apache-phpX`, the latest Baïkal with `X = OLDEST_PHP_VERSION` from [versions.env](versions.env)
-- `nginx`, and `nginx-phpX` likewise
-- `nginx-unprivileged`, and `nginx-unprivileged-phpX` likewise
-- `apache-unprivileged`, and `apache-unprivileged-phpX` likewise
+- The latest Baïkal with the newest supported PHP:
+  - `latest` / `apache` / `apache-unprivileged`
+  - `nginx` / `nginx-unprivileged`
+- The latest Baïkal with `OLDEST_PHP_VERSION` from [versions.env](versions.env)
+  - `apache-php8.3` / `apache-unprivileged-php8.3`
+  - `nginx-php8.3` / `nginx-unprivileged-php8.3`
 
-Two images are built from each Dockerfile — `apache.dockerfile`, `nginx.dockerfile`, `nginx-unprivileged.dockerfile`, and `apache-unprivileged.dockerfile` — one with `LATEST_PHP_VERSION` (the un-suffixed tag) and one with `OLDEST_PHP_VERSION` (the `-phpX` tag). Both the Baïkal version and the two PHP versions are defined in a single place, [versions.env](versions.env).
+Each Dockerfile builds two images.
+One with `LATEST_PHP_VERSION` (the un-suffixed tag), and one with `OLDEST_PHP_VERSION` (the `-phpX` tag).
+Both the Baïkal version and the two PHP versions are defined in a single place, [versions.env](versions.env).
 
 I follow the same version naming scheme as [Baïkal](http://sabre.io/baikal/) themselves.
 
@@ -36,7 +39,14 @@ Since 0.13.0 only `apache` based images support `i386`.
 The latest additions are the **unprivileged** images: `nginx-unprivileged` and `apache-unprivileged`. Their default user is `nginx` or `www-data` respectively, **no `root` owned processes** run in the container, and the UID can be customized with `--user <uid>:<gid>` for the docker CLI, or `user: <uid>:<gid>` in a compose file.
 More info here: [Unprivileged Image Guide](https://github.com/anmutech/baikal-docker/blob/main/docs/unprivileged-guide.md)
 
-For version `0.13.0` (current), where `LATEST_PHP_VERSION = 8.5` & `OLDEST_PHP_VERSION = 8.3`:
+For Baïkal version `0.13.1` (current), where `LATEST_PHP_VERSION = 8.5` & `OLDEST_PHP_VERSION = 8.3`:
+
+- [`0.13.1`, `0.13.1-apache`, `0.13.1-apache-php8.3`, `0.13.1-php8.3`](https://github.com/anmutech/baikal-docker/blob/main/apache.dockerfile)
+- [`0.13.1-nginx`, `0.13.1-nginx-php8.3`](https://github.com/anmutech/baikal-docker/blob/main/nginx.dockerfile)
+- [`0.13.1-nginx-unprivileged`, `0.13.1-nginx-unprivileged-php8.3`](https://github.com/anmutech/baikal-docker/blob/main/nginx-unprivileged.dockerfile)
+- [`0.13.1-apache-unprivileged`, `0.13.1-apache-unprivileged-php8.3`](https://github.com/anmutech/baikal-docker/blob/main/apache-unprivileged.dockerfile)
+
+Previous versions:
 
 - [`0.13.0`, `0.13.0-apache`, `0.13.0-apache-php8.3`, `0.13.0-php8.3`](https://github.com/anmutech/baikal-docker/blob/main/apache.dockerfile)
 - [`0.13.0-nginx`, `0.13.0-nginx-php8.3`](https://github.com/anmutech/baikal-docker/blob/main/nginx.dockerfile)
@@ -77,7 +87,7 @@ Please consider supporting me, if you like this project and would like to keep i
 - **Source of this description**:
   [https://github.com/anmutech/baikal-docker](https://github.com/anmutech/baikal-docker)
 
-## What is Baikal?
+## What is Baïkal?
 
 From [sabre.io/baikal](http://sabre.io/baikal/):
 
@@ -119,14 +129,14 @@ The image exposes the `/var/www/baikal/Specific` and `/var/www/baikal/config` fo
 If you want to use local folders instead of Docker volumes, see [examples/docker-compose.localvolumes.yaml](https://github.com/anmutech/baikal-docker/blob/main/examples/docker-compose.localvolumes.yaml) to avoid file permission issues.
 
 Only the privileged `nginx` and `apache` images include the startup script `/docker-entrypoint.d/40-fix-baikal-file-permissions.sh` ([Apache httpd](https://github.com/anmutech/baikal-docker/blob/main/files/docker-entrypoint.d/httpd/40-fix-baikal-file-permissions.sh), [nginx](https://github.com/anmutech/baikal-docker/blob/main/files/docker-entrypoint.d/nginx/40-fix-baikal-file-permissions.sh)).
-To enable this script set the environment variable `BAIKAL_ENABLE_CHOWN` to `true`. It then ensures that the file permissions are correct for all volumes mounted inside the baikal install directory `/var/www/baikal/`.
+To enable this script set the environment variable `BAIKAL_ENABLE_CHOWN` to `true`. It then ensures that the file permissions are correct for all volumes mounted inside the Baïkal install directory `/var/www/baikal/`.
 The unprivileged images (`nginx-unprivileged`, `apache-unprivileged`) cannot fix permissions, they print how to fix the issue on the host and abort startup.
 
 ### Healthchecks
 
 The `baikal` service in every [compose example](https://github.com/anmutech/baikal-docker/blob/main/examples) carries a `healthcheck` that uses the container's built-in `php` to fetch its own homepage and assert it contains the string `Baïkal is running alright.`. Projects that include a database container (`mysql`, `mariadb`, `postgres`) also give the `db` service a healthcheck (`mysqladmin ping` / `pg_isready`) and start `baikal` only once that dependency is `service_healthy`.
 
-The `healthcheck` fails on fresh installs until baikal has been initialized.
+The `healthcheck` fails on fresh installs until Baïkal has been initialized.
 
 ### Further Guides
 
