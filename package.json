@@ -12,10 +12,10 @@
   },
   "license": "MIT",
   "devDependencies": {
-    "cypress": "^16.4.0",
+    "cypress": "^16.5.0",
     "eslint": "^10.16.0",
     "eslint-config-prettier": "^10.1.9",
-    "prettier": "^3.10.1",
+    "prettier": "^3.10.2",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.74.0"
   },
