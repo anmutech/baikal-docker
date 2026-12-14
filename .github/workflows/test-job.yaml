@@ -40,16 +40,26 @@ jobs:
           node-version-file: package.json
           cache: npm
 
+      - name: Cache Cypress binary
+        uses: actions/cache@v5
+        with:
+          path: ~/.cache/Cypress
+          key: cypress-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+
       - name: Install Cypress dependencies
         run: npm ci
 
       - name: Build Docker image
         id: build
         run: |
-          docker build -f ${{ inputs.dockerfile }}.dockerfile \
-          --build-arg BAIKAL_VERSION="${{ inputs.baikal-version }}" \
-          --build-arg PHP_VERSION="${{ inputs.php-version }}" \
-          -t baikal-image .
+          docker buildx build \
+            --cache-from type=gha \
+            --cache-to type=gha,mode=max \
+            --load \
+            -f ${{ inputs.dockerfile }}.dockerfile \
+            --build-arg BAIKAL_VERSION="${{ inputs.baikal-version }}" \
+            --build-arg PHP_VERSION="${{ inputs.php-version }}" \
+            -t baikal-image .
 
       - name: Start Baikal container
         run: docker run --rm -dp 80:${{ inputs.port }} --name baikal-test baikal-image

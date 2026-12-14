@@ -5,17 +5,20 @@
 name: Latest images
 
 on:
-  # Rebuild every week on Sunday at 8:20 UTC
+  # Rebuild every week on Tuesday at 8:20 UTC
+  # php:*-apache and nginx have no fixed schedule
+  # nginx-unprivileged has weekly rebuilds on mondays
   schedule:
-    - cron: 20 8 * * 0
+    - cron: 20 8 * * 2
 
-  # Build when a release is published
-  release:
-    types:
-      - published
+  # Note: release publications of "latest" images are handled by build-release.yaml
 
   # Allow manually triggered rebuilds
   workflow_dispatch:
+
+concurrency:
+  group: build-latest-images
+  cancel-in-progress: true
 
 jobs:
   parse_release_tag:
