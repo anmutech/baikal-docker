@@ -69,10 +69,13 @@ jobs:
       # See https://github.com/docker/build-push-action
       # GHA build cache: reuses layers across runs
       # Scope keeps one cache index per variant (dockerfile + PHP version)
+      # Second cache-from entry: the test job's -test scope (same-run amd64 seeding)
       - name: Build and push image
         uses: docker/build-push-action@v7
         with:
-          cache-from: type=gha,scope=${{ inputs.dockerfile }}-${{ inputs.php-version }}
+          cache-from: |
+            type=gha,scope=${{ inputs.dockerfile }}-${{ inputs.php-version }}
+            type=gha,scope=${{ inputs.dockerfile }}-${{ inputs.php-version }}-test
           cache-to: type=gha,mode=max,scope=${{ inputs.dockerfile }}-${{ inputs.php-version }}
           file: ${{ inputs.dockerfile }}
           platforms: ${{ inputs.platforms }}

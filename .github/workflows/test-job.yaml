@@ -57,8 +57,8 @@ jobs:
         id: build
         uses: docker/build-push-action@v7
         with:
-          cache-from: type=gha,scope=${{ inputs.dockerfile }}.dockerfile-${{ inputs.php-version }}
-          cache-to: type=gha,mode=max,scope=${{ inputs.dockerfile }}.dockerfile-${{ inputs.php-version }}
+          cache-from: type=gha,scope=${{ inputs.dockerfile }}.dockerfile-${{ inputs.php-version }}-test
+          cache-to: type=gha,mode=max,scope=${{ inputs.dockerfile }}.dockerfile-${{ inputs.php-version }}-test
           context: .
           file: ${{ inputs.dockerfile }}.dockerfile
           push: false
