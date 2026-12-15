@@ -49,17 +49,24 @@ jobs:
       - name: Install Cypress dependencies
         run: npm ci
 
+      # Match build-job setup to ensure cache compatibility
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
       - name: Build Docker image
         id: build
-        run: |
-          docker buildx build \
-            --cache-from type=gha \
-            --cache-to type=gha,mode=max \
-            --load \
-            -f ${{ inputs.dockerfile }}.dockerfile \
-            --build-arg BAIKAL_VERSION="${{ inputs.baikal-version }}" \
-            --build-arg PHP_VERSION="${{ inputs.php-version }}" \
-            -t baikal-image .
+        uses: docker/build-push-action@v7
+        with:
+          cache-from: type=gha,scope=${{ inputs.dockerfile }}.dockerfile-${{ inputs.php-version }}
+          cache-to: type=gha,mode=max,scope=${{ inputs.dockerfile }}.dockerfile-${{ inputs.php-version }}
+          context: .
+          file: ${{ inputs.dockerfile }}.dockerfile
+          push: false
+          load: true
+          tags: baikal-image
+          build-args: |
+            BAIKAL_VERSION=${{ inputs.baikal-version }}
+            PHP_VERSION=${{ inputs.php-version }}
 
       - name: Start Baikal container
         run: docker run --rm -dp 80:${{ inputs.port }} --name baikal-test baikal-image
